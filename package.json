@@ -91,7 +91,6 @@
     "node": ">=18.0.0"
   },
   "dependencies": {
-    "@ai-sdk/provider": "^3.0.8",
     "@anthropic-ai/sandbox-runtime": "^0.0.49",
     "chalk": "^5.4.1",
     "commander": "^13.1.0",

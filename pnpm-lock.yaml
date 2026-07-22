@@ -14,9 +14,6 @@ importers:
       '@ai-sdk/google-vertex':
         specifier: '>=4.0.0'
         version: 4.0.112(zod@4.3.6)
-      '@ai-sdk/provider':
-        specifier: ^3.0.8
-        version: 3.0.8
       '@anthropic-ai/sandbox-runtime':
         specifier: ^0.0.49
         version: 0.0.49
