@@ -1,9 +1,9 @@
 ---
 title: Providers
-description: noumen wraps any Vercel AI SDK LanguageModel — OpenAI, Anthropic, Google Gemini, OpenRouter, AWS Bedrock, Google Vertex AI, and Ollama are all first-class behind a single unified adapter.
+description: noumen wraps any Vercel AI SDK LanguageModel — OpenAI, Anthropic, Google Gemini, Moonshot AI, OpenRouter, AWS Bedrock, Google Vertex AI, and Ollama are all first-class behind a single unified adapter.
 ---
 
-noumen is provider-agnostic. Instead of shipping one class per vendor, noumen exposes a single [`AiSdkProvider`](https://github.com/UpstreetAI/noumen/blob/main/src/providers/ai-sdk/provider.ts) adapter that wraps any Vercel AI SDK `LanguageModel` instance (`@ai-sdk/openai`, `@ai-sdk/anthropic`, `@ai-sdk/google`, `@openrouter/ai-sdk-provider`, `@ai-sdk/amazon-bedrock`, `@ai-sdk/google-vertex`, `ollama-ai-provider-v2`, …). Because every vendor SDK implements the same `LanguageModelV2` / `V3` contract, noumen only has to translate once and every new Vercel-supported provider works out of the box.
+noumen is provider-agnostic. Instead of shipping one class per vendor, noumen exposes a single [`AiSdkProvider`](https://github.com/UpstreetAI/noumen/blob/main/src/providers/ai-sdk/provider.ts) adapter that wraps any Vercel AI SDK `LanguageModel` instance (`@ai-sdk/openai`, `@ai-sdk/anthropic`, `@ai-sdk/google`, `@ai-sdk/moonshotai`, `@openrouter/ai-sdk-provider`, `@ai-sdk/amazon-bedrock`, `@ai-sdk/google-vertex`, `ollama-ai-provider-v2`, …). Because every vendor SDK implements the same `LanguageModelV2` / `V3` contract, noumen only has to translate once and every new Vercel-supported provider works out of the box.
 
 ## Supported providers
 
@@ -11,6 +11,7 @@ noumen is provider-agnostic. Instead of shipping one class per vendor, noumen ex
   <Card title="OpenAI" description="GPT-5, GPT-4o, GPT-4.1, and any OpenAI-compatible API" href="/docs/providers/openai" />
   <Card title="Anthropic" description="Claude Sonnet, Opus, and Haiku models" href="/docs/providers/anthropic" />
   <Card title="Google Gemini" description="Gemini 2.5 Flash and Pro models" href="/docs/providers/gemini" />
+  <Card title="Moonshot AI" description="Kimi K3, Kimi K2.5, and Kimi thinking models" href="/docs/providers/moonshot" />
   <Card title="OpenRouter" description="Hundreds of models from every provider through a single API" href="/docs/providers/openrouter" />
   <Card title="AWS Bedrock" description="Route Anthropic models through AWS Bedrock" href="/docs/providers/bedrock" />
   <Card title="Google Vertex AI" description="Route Anthropic or Gemini models through Google Cloud Vertex AI" href="/docs/providers/vertex" />
@@ -30,7 +31,7 @@ const provider = new AiSdkProvider({
 });
 ```
 
-Swap `@ai-sdk/openai` for `@ai-sdk/anthropic`, `@ai-sdk/google`, `@openrouter/ai-sdk-provider`, `@ai-sdk/amazon-bedrock`, `@ai-sdk/google-vertex`, or `ollama-ai-provider-v2` — the rest of your agent code is identical.
+Swap `@ai-sdk/openai` for `@ai-sdk/anthropic`, `@ai-sdk/google`, `@ai-sdk/moonshotai`, `@openrouter/ai-sdk-provider`, `@ai-sdk/amazon-bedrock`, `@ai-sdk/google-vertex`, or `ollama-ai-provider-v2` — the rest of your agent code is identical.
 
 For quick CLI-style usage, the string shorthand still works and auto-imports the right AI SDK package:
 
@@ -47,7 +48,7 @@ const agent = LocalAgent({ provider: "anthropic", cwd: "." });
 |--------|------|-------------|
 | `model` | `LanguageModelV2 \| V3` | Any AI SDK model instance — the only required option. |
 | `defaultModel` | `string` | Override the model id reported by `provider.defaultModel`. Defaults to `model.modelId`. |
-| `providerFamily` | `"openai" \| "anthropic" \| "google"` | Override the vendor family classifier. Set this when you route Anthropic traffic through a custom proxy that reports a different `provider` string, so noumen keeps applying Anthropic cache breakpoints, thinking-budget knobs, etc. |
+| `providerFamily` | `"openai" \| "anthropic" \| "google" \| "moonshot"` | Override the vendor family classifier. Set this when a custom proxy reports a different provider string, so noumen keeps applying the correct provider-specific options. |
 | `cacheConfig` | `CacheControlConfig` | Anthropic prompt-cache configuration. `{ enabled: true }` inserts a single `cacheControl: { type: "ephemeral" }` breakpoint and honors `ChatParams.skipCacheWrite`. No-op for non-Anthropic families. |
 
 ## Provider-specific options
@@ -56,6 +57,7 @@ Per-call settings like reasoning effort, thinking budget, structured output sche
 
 - **Anthropic models** → `providerOptions.anthropic.{ thinking, cacheControl, signature, redactedData }`
 - **OpenAI / OpenRouter / Gemini-via-OpenAI-proxy** → `providerOptions.openai.reasoningEffort`
+- **Moonshot AI** → `providerOptions.moonshotai.{ reasoningEffort, thinking, reasoningHistory }`
 - **Native Gemini (`@ai-sdk/google`)** → `providerOptions.google.thinkingConfig`
 
 No configuration required — use `thinking: { type: "enabled", budgetTokens: 10_000 }` or `reasoningEffort: "high"` on your `AgentOptions` exactly like before and noumen routes it correctly.
@@ -81,7 +83,7 @@ The `ChatParams` type includes:
 | `system` | `string` | System prompt. |
 | `temperature` | `number` | Sampling temperature. |
 | `thinking` | `ThinkingConfig` | Extended thinking configuration (budget tokens, enabled/disabled). |
-| `reasoningEffort` | `"minimal" \| "low" \| "medium" \| "high"` | OpenAI-style reasoning effort knob. |
+| `reasoningEffort` | `"minimal" \| "low" \| "medium" \| "high" \| "max"` | Provider-specific reasoning effort knob; Moonshot Kimi K3 supports `"max"`. |
 | `outputFormat` | `OutputFormat` | Constrain the model to produce structured output (JSON schema or JSON object mode). |
 | `skipCacheWrite` | `boolean` | Place the Anthropic cache breakpoint on the second-to-last message instead of the last (used by subagent forks). |
 

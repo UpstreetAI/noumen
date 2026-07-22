@@ -19,6 +19,7 @@ export type ProviderName =
   | "openai"
   | "anthropic"
   | "gemini"
+  | "moonshot"
   | "openrouter"
   | "bedrock"
   | "vertex"
@@ -28,6 +29,7 @@ const ENV_KEY_MAP: Record<string, string> = {
   openai: "OPENAI_API_KEY",
   anthropic: "ANTHROPIC_API_KEY",
   gemini: "GEMINI_API_KEY",
+  moonshot: "MOONSHOT_API_KEY",
   openrouter: "OPENROUTER_API_KEY",
 };
 
@@ -35,6 +37,7 @@ export const DEFAULT_MODELS: Record<string, string> = {
   openai: "gpt-5.4",
   anthropic: "claude-opus-4.6",
   gemini: "gemini-2.5-flash",
+  moonshot: "kimi-k3",
   openrouter: "anthropic/claude-opus-4.6",
   bedrock: "us.anthropic.claude-opus-4.6-v1:0",
   vertex: "claude-opus-4.6",
@@ -146,6 +149,20 @@ export async function resolveProvider(
       return new AiSdkProvider({ model: google(modelId), providerFamily: "google" });
     }
 
+    case "moonshot": {
+      if (!apiKey) {
+        throw new Error("Moonshot requires an API key. Set MOONSHOT_API_KEY or pass apiKey.");
+      }
+      const mod = await loadModule<{
+        createMoonshotAI: (o: Record<string, unknown>) => (id: string) => AiSdkLanguageModel;
+      }>(name, "@ai-sdk/moonshotai");
+      const moonshot = mod.createMoonshotAI({ apiKey, baseURL: opts?.baseURL });
+      return new AiSdkProvider({
+        model: moonshot(modelId),
+        providerFamily: "moonshot",
+      });
+    }
+
     case "openrouter": {
       if (!apiKey) {
         throw new Error("OpenRouter requires an API key. Set OPENROUTER_API_KEY or pass apiKey.");
@@ -217,6 +234,7 @@ export async function detectProvider(): Promise<ProviderName | undefined> {
   if (process.env.ANTHROPIC_API_KEY) return "anthropic";
   if (process.env.OPENAI_API_KEY) return "openai";
   if (process.env.GEMINI_API_KEY) return "gemini";
+  if (process.env.MOONSHOT_API_KEY) return "moonshot";
   if (process.env.OPENROUTER_API_KEY) return "openrouter";
   if (process.env.AWS_ACCESS_KEY_ID || process.env.AWS_PROFILE) return "bedrock";
   if (process.env.GOOGLE_APPLICATION_CREDENTIALS || process.env.GCLOUD_PROJECT) return "vertex";

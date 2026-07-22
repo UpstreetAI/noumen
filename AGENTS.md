@@ -26,7 +26,7 @@ Run this checklist **every time** you modify any of the files listed below:
 - Update `website/docs/providers/meta.json` to register the new page
 - Create or update the provider's dedicated docs page in `website/docs/providers/` following the `AiSdkProvider` + `createX(...)` template used by the existing pages
 - Update `website/docs/getting-started.mdx` provider tabs
-- Update `website/src/app/page.tsx` FEATURES array (provider count in "Seven providers, one interface")
+- Update `website/src/app/page.tsx` FEATURES array (provider count in "Eight providers, one interface")
 - Update `website/src/components/AdapterStack.tsx` `PROVIDERS` array (importName = the `createX` factory, importPath = the `@ai-sdk/<vendor>` package)
 - Update `website/docs/index.mdx` provider descriptions
 
@@ -132,6 +132,7 @@ Run this checklist **every time** you modify any of the files listed below:
   - OpenAI / Azure / OpenAI-compatible proxies → `createOpenAI(...).chat(id)` (pin to chat/completions) or `createOpenAI(...)(id)` (Responses API). `providerFamily` is inferred as `"openai"`.
   - Anthropic → `createAnthropic(...)(id)`, `providerFamily: "anthropic"`, `cacheConfig: { enabled: true }`.
   - Google Gemini → `createGoogleGenerativeAI(...)(id)`, `providerFamily: "google"`.
+  - Moonshot AI → `createMoonshotAI(...)(id)`, `providerFamily: "moonshot"`.
   - OpenRouter → `createOpenRouter(...).chat(id)` from `@openrouter/ai-sdk-provider`.
   - AWS Bedrock → `createAmazonBedrock(...)(id)`, `providerFamily: "anthropic"` for Claude.
   - Google Vertex → `createVertex(...).anthropic(id)` for Claude, `createVertex(...)(id)` for Gemini.
@@ -165,7 +166,7 @@ Run this checklist **every time** you modify any of the files listed below:
 
 These numeric claims appear in multiple places. Grep for them when changing the relevant code:
 
-- **Provider count** — currently 7 (OpenAI, Anthropic, Gemini, OpenRouter, Bedrock, Vertex, Ollama)
+- **Provider count** — currently 8 (OpenAI, Anthropic, Gemini, Moonshot, OpenRouter, Bedrock, Vertex, Ollama)
 - **Core tool count** — currently 9 (ReadFile, WriteFile, EditFile, Bash, Glob, Grep, WebFetch, NotebookEdit, AskUser)
 - **Sandbox backend count** — currently 7 (LocalSandbox, UnsandboxedLocal, Sprites, Docker, E2B, Freestyle, SshSandbox)
 - **Hook event count** — currently 18 (PreToolUse, PostToolUse, PostToolUseFailure, TurnStart, TurnEnd, SessionStart, SessionEnd, SubagentStart, SubagentStop, PreCompact, PostCompact, PermissionRequest, PermissionDenied, FileWrite, ModelSwitch, RetryAttempt, MemoryUpdate, Error)

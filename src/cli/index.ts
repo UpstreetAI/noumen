@@ -83,7 +83,7 @@ async function main(): Promise<void> {
   const program = new Command("noumen")
     .version(VERSION)
     .description("AI coding agent — bring your own provider")
-    .option("-p, --provider <name>", "openai | anthropic | gemini | openrouter | bedrock | vertex | ollama")
+    .option("-p, --provider <name>", "openai | anthropic | gemini | moonshot | openrouter | bedrock | vertex | ollama")
     .option("-m, --model <model>", "model name")
     .option("--api-key <key>", "API key (overrides env vars)")
     .option("--base-url <url>", "override provider base URL")

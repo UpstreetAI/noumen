@@ -21,7 +21,7 @@ Every noumen agent needs two things: an **AI provider** and a **sandbox**.
 
     noumen wraps any Vercel AI SDK `LanguageModel` via `AiSdkProvider`. Install the vendor SDK for the provider you want and hand its model instance to noumen. Cloud providers take an API key; Ollama runs locally with no key needed.
 
-    <Tabs items={["OpenAI", "Anthropic", "Gemini", "OpenRouter", "Bedrock", "Vertex", "Ollama"]}>
+    <Tabs items={["OpenAI", "Anthropic", "Gemini", "Moonshot", "OpenRouter", "Bedrock", "Vertex", "Ollama"]}>
       <Tab value="OpenAI">
         ```bash
         pnpm add @ai-sdk/openai
@@ -65,6 +65,22 @@ Every noumen agent needs two things: an **AI provider** and a **sandbox**.
         const provider = new AiSdkProvider({
           model: google("gemini-2.5-flash"),
           providerFamily: "google",
+        });
+        ```
+      </Tab>
+      <Tab value="Moonshot">
+        ```bash
+        pnpm add @ai-sdk/moonshotai
+        ```
+
+        ```typescript
+        import { AiSdkProvider } from "noumen";
+        import { createMoonshotAI } from "@ai-sdk/moonshotai";
+
+        const moonshot = createMoonshotAI({ apiKey: process.env.MOONSHOT_API_KEY! });
+        const provider = new AiSdkProvider({
+          model: moonshot("kimi-k3"),
+          providerFamily: "moonshot",
         });
         ```
       </Tab>

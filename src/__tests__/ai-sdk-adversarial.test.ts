@@ -180,6 +180,7 @@ describe("inferProviderFamily", () => {
     ["google-vertex.anthropic", "anthropic"],
     ["google.generative-ai", "google"],
     ["google", "google"],
+    ["moonshotai.chat", "moonshot"],
     ["openai.chat", "openai"],
     ["openai.responses", "openai"],
     ["openrouter.chat", "openai"],

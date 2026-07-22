@@ -67,6 +67,11 @@ describe("AiSdkProvider", () => {
     });
     expect(google.providerFamily).toBe("google");
 
+    const moonshot = new AiSdkProvider({
+      model: makeModel([], { provider: "moonshotai.chat" }),
+    });
+    expect(moonshot.providerFamily).toBe("moonshot");
+
     const openrouter = new AiSdkProvider({
       model: makeModel([], { provider: "openrouter.chat" }),
     });

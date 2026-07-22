@@ -84,7 +84,7 @@ All fields are optional. The full set of config keys:
 Usage: noumen [options] [prompt...]
 
 Options:
-  -p, --provider <name>    openai | anthropic | gemini | openrouter | bedrock | vertex | ollama
+  -p, --provider <name>    openai | anthropic | gemini | moonshot | openrouter | bedrock | vertex | ollama
   -m, --model <model>      Model name
   --api-key <key>          API key (overrides env vars)
   --base-url <url>         Override provider base URL
@@ -115,7 +115,7 @@ Flags override config file values.
 The CLI resolves API keys in this order:
 
 1. `--api-key` flag
-2. Provider-specific env var: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`
+2. Provider-specific env var: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `MOONSHOT_API_KEY`, `OPENROUTER_API_KEY`
 3. `NOUMEN_API_KEY` (generic fallback)
 4. `apiKey` in `.noumen/config.json`
 
@@ -128,11 +128,12 @@ When no provider is specified, the CLI checks environment variables in order, th
 1. `ANTHROPIC_API_KEY` → anthropic
 2. `OPENAI_API_KEY` → openai
 3. `GEMINI_API_KEY` → gemini
-4. `OPENROUTER_API_KEY` → openrouter
-5. `AWS_ACCESS_KEY_ID` or `AWS_PROFILE` → bedrock
-6. `GOOGLE_APPLICATION_CREDENTIALS` or `GCLOUD_PROJECT` → vertex
-7. `OLLAMA_HOST` → ollama
-8. Probe `http://localhost:11434` → ollama (if reachable)
+4. `MOONSHOT_API_KEY` → moonshot
+5. `OPENROUTER_API_KEY` → openrouter
+6. `AWS_ACCESS_KEY_ID` or `AWS_PROFILE` → bedrock
+7. `GOOGLE_APPLICATION_CREDENTIALS` or `GCLOUD_PROJECT` → vertex
+8. `OLLAMA_HOST` → ollama
+9. Probe `http://localhost:11434` → ollama (if reachable)
 
 ## Interactive mode
 

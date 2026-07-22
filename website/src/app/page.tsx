@@ -8,16 +8,16 @@ import { EasterEggFooter } from "@/components/EasterEggFooter";
 
 const FEATURE_BLOCKS = [
   {
-    title: "Seven providers, one interface",
+    title: "Eight providers, one interface",
     description:
       "Switch models by changing one string. Same streaming, same tool dispatch.",
     filename: "index.ts",
     code: `// swap the string — nothing else changes
 const agent = LocalAgent({ provider: "anthropic", cwd: "." });
 
-// or use any of the 7 providers:
-// "openai" | "anthropic" | "gemini" | "openrouter"
-// | "bedrock" | "vertex" | "ollama"`,
+// or use any of the 8 providers:
+// "openai" | "anthropic" | "gemini" | "moonshot"
+// | "openrouter" | "bedrock" | "vertex" | "ollama"`,
   },
   {
     title: "Seven sandbox backends",

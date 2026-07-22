@@ -7,7 +7,7 @@
  *   `providerOptions.anthropic` on reasoning parts
  * - Anthropic cache breakpoints on tools + messages (honors `skipCacheWrite`)
  * - `thinking` / `reasoningEffort` mapped to the right
- *   `providerOptions.{anthropic,openai,google}` shape per provider family
+ *   `providerOptions.{anthropic,openai,moonshotai,google}` shape per provider family
  * - Tool definitions with `fixTypelessProperties` to satisfy OpenAI's
  *   strict JSON Schema validator
  */
@@ -225,6 +225,37 @@ function buildProviderOptions(
       return { openai: { reasoningEffort: effort } };
     }
 
+    case "moonshot": {
+      const moonshotai: Record<string, unknown> = {};
+      const isKimiK3 = params.model.toLowerCase().startsWith("kimi-k3");
+
+      if (params.reasoningEffort === "max" || (isKimiK3 && thinkingEnabled)) {
+        moonshotai.reasoningEffort = "max";
+      }
+
+      // Kimi K3 always reasons and uses reasoningEffort rather than the
+      // token-budget thinking option used by other Kimi reasoning models.
+      if (!isKimiK3 && thinkingEnabled) {
+        const { budgetTokens } = thinking as { type: "enabled"; budgetTokens: number };
+        moonshotai.thinking = {
+          type: "enabled",
+          // The Moonshot AI SDK enforces a minimum budget of 1,024 tokens.
+          budgetTokens: Math.max(budgetTokens, 1024),
+        };
+      } else if (!isKimiK3 && thinking?.type === "disabled") {
+        moonshotai.thinking = { type: "disabled" };
+      }
+
+      if (isKimiK3 || thinkingEnabled) {
+        // Keep reasoning parts available across tool calls and later turns.
+        moonshotai.reasoningHistory = "preserved";
+      }
+
+      return Object.keys(moonshotai).length > 0
+        ? { moonshotai }
+        : undefined;
+    }
+
     case "google": {
       if (thinkingEnabled) {
         const { budgetTokens } = thinking as { type: "enabled"; budgetTokens: number };
@@ -334,10 +365,12 @@ function convertAssistantMessage(
   const content: Array<AiSdkTextPart | AiSdkReasoningPart | AiSdkToolCallPart> = [];
 
   // Anthropic requires the thinking block back verbatim (including
-  // signature) for cache continuity. Other providers ignore it — the
-  // AI SDK forwards reasoning parts only when the provider knows how to
-  // handle them.
-  if (msg.thinking_content && opts.providerFamily === "anthropic") {
+  // signature) for cache continuity. Moonshot also requires reasoning
+  // history during multi-turn tool use.
+  if (
+    msg.thinking_content &&
+    (opts.providerFamily === "anthropic" || opts.providerFamily === "moonshot")
+  ) {
     const reasoning: AiSdkReasoningPart = {
       type: "reasoning",
       text: msg.thinking_content,

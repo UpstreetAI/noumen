@@ -20,6 +20,7 @@ Then install the Vercel AI SDK package for the provider you want:
 pnpm add @ai-sdk/openai              # OpenAI
 pnpm add @ai-sdk/anthropic           # Anthropic
 pnpm add @ai-sdk/google              # Google Gemini
+pnpm add @ai-sdk/moonshotai          # Moonshot AI / Kimi
 pnpm add @openrouter/ai-sdk-provider # OpenRouter
 pnpm add @ai-sdk/amazon-bedrock      # AWS Bedrock
 pnpm add @ai-sdk/google-vertex       # Google Vertex AI
@@ -168,7 +169,7 @@ Place in `.noumen/config.json` at your project root. The CLI walks up from the w
 
 | Flag | Description |
 |------|-------------|
-| `-p, --provider` | `openai`, `anthropic`, `gemini`, `openrouter`, `bedrock`, `vertex`, `ollama` |
+| `-p, --provider` | `openai`, `anthropic`, `gemini`, `moonshot`, `openrouter`, `bedrock`, `vertex`, `ollama` |
 | `-m, --model` | Model name (provider-specific default if omitted) |
 | `--api-key` | Override API key |
 | `--base-url` | Override provider base URL |
@@ -184,7 +185,7 @@ Place in `.noumen/config.json` at your project root. The CLI walks up from the w
 ### API key resolution
 
 1. `--api-key` flag
-2. Provider-specific env var (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`)
+2. Provider-specific env var (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `MOONSHOT_API_KEY`, `OPENROUTER_API_KEY`)
 3. `NOUMEN_API_KEY` generic env var
 4. `.noumen/config.json` `apiKey` field
 
@@ -282,7 +283,7 @@ const provider = new AiSdkProvider({
 | --- | --- |
 | `model` | Any AI SDK `LanguageModelV2` / `V3` instance. Required. |
 | `defaultModel` | Override the model id reported by `provider.defaultModel`. |
-| `providerFamily` | `"openai" \| "anthropic" \| "google"` — controls how noumen maps thinking / reasoning / cache options. Inferred from the model by default; set explicitly when going through a custom proxy. |
+| `providerFamily` | `"openai" \| "anthropic" \| "google" \| "moonshot"` — controls how noumen maps thinking / reasoning / cache options. Inferred from the model by default; set explicitly when going through a custom proxy. |
 | `cacheConfig` | `{ enabled: true }` inserts an Anthropic `cache_control` breakpoint and honors `ChatParams.skipCacheWrite`. No-op for non-Anthropic families. |
 
 Per-call options (`thinking`, `reasoningEffort`, `outputFormat`, `skipCacheWrite`, etc.) continue to flow through `ChatParams` / `AgentOptions` exactly like before — the adapter routes them to the right `providerOptions.*` entry for the detected family.
@@ -342,6 +343,28 @@ const provider = new AiSdkProvider({
   providerFamily: "google",
 });
 ```
+
+### Moonshot AI
+
+```bash
+pnpm add @ai-sdk/moonshotai
+```
+
+```typescript
+import { AiSdkProvider } from "noumen";
+import { createMoonshotAI } from "@ai-sdk/moonshotai";
+
+const moonshot = createMoonshotAI({
+  apiKey: process.env.MOONSHOT_API_KEY,
+});
+
+const provider = new AiSdkProvider({
+  model: moonshot("kimi-k3"),
+  providerFamily: "moonshot",
+});
+```
+
+Kimi K3 reasoning is exposed through `reasoningEffort: "max"`. Other Kimi thinking models use the standard `thinking: { type: "enabled", budgetTokens }` option; noumen maps both forms to `providerOptions.moonshotai`.
 
 ### OpenRouter
 
@@ -456,7 +479,7 @@ const agent = LocalAgent({ provider: "anthropic", cwd: "." });
 // Equivalent to manually constructing AiSdkProvider with @ai-sdk/anthropic.
 ```
 
-Supported names: `openai`, `anthropic`, `gemini`, `openrouter`, `bedrock`, `vertex`, `ollama`.
+Supported names: `openai`, `anthropic`, `gemini`, `moonshot`, `openrouter`, `bedrock`, `vertex`, `ollama`.
 
 ### Custom / metered proxies
 

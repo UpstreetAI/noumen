@@ -6,13 +6,15 @@
  * `providerOptions` in different shapes; the request translator uses the
  * family to decide whether `thinking` becomes Anthropic's
  * `thinking: { type: "enabled" }`, OpenAI's `reasoningEffort`, or
- * Gemini-native `thinkingConfig`.
+ * the native Moonshot / Gemini option shape.
  */
 export type ProviderFamily =
   /** Anthropic messages API — native or via Bedrock / Vertex / OpenRouter passthrough. */
   | "anthropic"
   /** OpenAI chat/completions or Responses; also `google` when routed through a chat/completions proxy. */
   | "openai"
+  /** Moonshot AI chat API, including Kimi reasoning models. */
+  | "moonshot"
   /** Google Generative AI native (`@ai-sdk/google`). */
   | "google"
   /** Unknown vendor — provider-specific options are dropped. */
@@ -26,6 +28,7 @@ export type ProviderFamily =
  * - `@ai-sdk/openai` v3 -> `"openai.chat"` / `"openai.responses"`
  * - `@ai-sdk/anthropic` v3 -> `"anthropic.messages"`
  * - `@ai-sdk/google` v3 -> `"google.generative-ai"`
+ * - `@ai-sdk/moonshotai` v3 -> `"moonshotai.chat"`
  * - `@ai-sdk/amazon-bedrock` with Claude -> `"amazon-bedrock"` (Anthropic wire format)
  * - `@ai-sdk/google-vertex` with Claude -> `"google-vertex.anthropic"`
  * - `@openrouter/ai-sdk-provider` -> `"openrouter.chat"` (OpenAI-compat wire format)
@@ -43,6 +46,8 @@ export function inferProviderFamily(providerString: string): ProviderFamily {
   if (p.startsWith("google.") || p === "google" || p.startsWith("google-generative-ai")) {
     return "google";
   }
+
+  if (p.startsWith("moonshotai")) return "moonshot";
 
   // Everything else that speaks OpenAI wire format:
   // `openai.*`, `openrouter.*`, `ollama.*`, custom `*.chat`, etc.

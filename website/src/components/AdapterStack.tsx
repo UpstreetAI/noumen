@@ -42,6 +42,13 @@ const PROVIDERS: AdapterOption[] = [
     code: 'new AiSdkProvider({ model: createGoogleGenerativeAI({ apiKey: process.env.GEMINI_API_KEY })("gemini-2.5-flash"), providerFamily: "google" })',
   },
   {
+    id: "moonshot",
+    name: "Moonshot",
+    importName: "createMoonshotAI",
+    importPath: "@ai-sdk/moonshotai",
+    code: 'new AiSdkProvider({ model: createMoonshotAI({ apiKey: process.env.MOONSHOT_API_KEY })("kimi-k3"), providerFamily: "moonshot" })',
+  },
+  {
     id: "openrouter",
     name: "OpenRouter",
     importName: "createOpenRouter",

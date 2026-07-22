@@ -103,6 +103,7 @@
     "@ai-sdk/anthropic": ">=3.0.0",
     "@ai-sdk/google": ">=3.0.0",
     "@ai-sdk/google-vertex": ">=4.0.0",
+    "@ai-sdk/moonshotai": ">=3.0.0",
     "@ai-sdk/openai": ">=3.0.0",
     "@modelcontextprotocol/sdk": "^1.29.0",
     "@openrouter/ai-sdk-provider": ">=2.0.0",
@@ -127,6 +128,9 @@
       "optional": true
     },
     "@ai-sdk/google-vertex": {
+      "optional": true
+    },
+    "@ai-sdk/moonshotai": {
       "optional": true
     },
     "@ai-sdk/openai": {
@@ -169,6 +173,7 @@
   "devDependencies": {
     "@ai-sdk/anthropic": "^3.0.71",
     "@ai-sdk/google": "^3.0.64",
+    "@ai-sdk/moonshotai": "^3.0.17",
     "@ai-sdk/openai": "^3.0.53",
     "@modelcontextprotocol/sdk": "^1.29.0",
     "@opentelemetry/api": "^1.9.1",

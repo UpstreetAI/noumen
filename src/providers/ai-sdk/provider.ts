@@ -1,8 +1,9 @@
 /**
  * `AiSdkProvider` — single noumen `AIProvider` implementation that wraps
  * any Vercel AI SDK `LanguageModelV3` (`@ai-sdk/openai`, `@ai-sdk/anthropic`,
- * `@ai-sdk/google`, `@openrouter/ai-sdk-provider`, `@ai-sdk/amazon-bedrock`,
- * `@ai-sdk/google-vertex`, `ollama-ai-provider-v2`, ...).
+ * `@ai-sdk/google`, `@ai-sdk/moonshotai`, `@openrouter/ai-sdk-provider`,
+ * `@ai-sdk/amazon-bedrock`, `@ai-sdk/google-vertex`,
+ * `ollama-ai-provider-v2`, ...).
  *
  * Callers construct the vendor SDK model (often via pocketuniverse's metered
  * `createProvider(...)` factory so traffic flows through `/api/ai/*` with

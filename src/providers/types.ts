@@ -105,13 +105,13 @@ export interface ChatParams {
   thinking?: ThinkingConfig;
   /**
    * Fine-grained reasoning effort hint. Honored by providers whose
-   * reasoning-capable models expose an explicit effort knob (OpenAI
-   * GPT-5 / o-series today). Providers that don't recognise the knob
-   * ignore it. Use `"minimal"` for cheap structural calls (e.g.
+   * reasoning-capable models expose an explicit effort knob (such as
+   * OpenAI GPT-5 / o-series and Moonshot Kimi K3). Providers that don't
+   * recognise the knob ignore it. Use `"minimal"` for cheap structural calls (e.g.
    * auto-title, classification) so the model doesn't burn the whole
    * `max_tokens` budget on internal reasoning before emitting output.
    */
-  reasoningEffort?: "minimal" | "low" | "medium" | "high";
+  reasoningEffort?: "minimal" | "low" | "medium" | "high" | "max";
   /** Constrain the model to produce structured output matching this schema. */
   outputFormat?: OutputFormat;
   /**

@@ -165,7 +165,30 @@ describe("translateRequest — Anthropic-specific behavior", () => {
     expect(reasoning.providerOptions.anthropic.signature).toBe("sig-abc");
   });
 
-  it("drops reasoning parts on non-Anthropic providers", () => {
+  it("preserves assistant reasoning for Moonshot multi-turn tool use", () => {
+    const call = translateRequest(
+      {
+        ...baseParams,
+        model: "kimi-k3",
+        messages: [
+          { role: "user", content: "hi" },
+          {
+            role: "assistant",
+            content: "sure",
+            thinking_content: "internal plan",
+          } as ChatParams["messages"][number],
+        ],
+      },
+      { providerFamily: "moonshot" },
+    );
+    const assistant = call.prompt.find((m) => m.role === "assistant")!;
+    const reasoning = (
+      assistant.content as Array<{ type: string; text?: string }>
+    ).find((c) => c.type === "reasoning");
+    expect(reasoning).toEqual({ type: "reasoning", text: "internal plan" });
+  });
+
+  it("drops reasoning parts on providers without reasoning-history support", () => {
     const call = translateRequest(
       {
         ...baseParams,
@@ -352,6 +375,51 @@ describe("translateRequest — provider-specific option mapping", () => {
       { providerFamily: "openai" },
     );
     expect(call.providerOptions?.openai).toEqual({ reasoningEffort: "medium" });
+  });
+
+  it("moonshot Kimi K3 maps thinking onto max reasoning effort", () => {
+    const call = translateRequest(
+      {
+        ...baseParams,
+        model: "kimi-k3",
+        thinking: { type: "enabled", budgetTokens: 2048 },
+      },
+      { providerFamily: "moonshot" },
+    );
+    expect(call.providerOptions?.moonshotai).toEqual({
+      reasoningEffort: "max",
+      reasoningHistory: "preserved",
+    });
+  });
+
+  it("moonshot thinking models clamp their thinking budget to 1024", () => {
+    const call = translateRequest(
+      {
+        ...baseParams,
+        model: "kimi-k2-thinking",
+        thinking: { type: "enabled", budgetTokens: 512 },
+      },
+      { providerFamily: "moonshot" },
+    );
+    expect(call.providerOptions?.moonshotai).toEqual({
+      thinking: { type: "enabled", budgetTokens: 1024 },
+      reasoningHistory: "preserved",
+    });
+  });
+
+  it("moonshot accepts an explicit max reasoning effort", () => {
+    const call = translateRequest(
+      {
+        ...baseParams,
+        model: "kimi-k3",
+        reasoningEffort: "max",
+      },
+      { providerFamily: "moonshot" },
+    );
+    expect(call.providerOptions?.moonshotai).toEqual({
+      reasoningEffort: "max",
+      reasoningHistory: "preserved",
+    });
   });
 
   it("anthropic + thinking disabled does NOT set providerOptions", () => {
